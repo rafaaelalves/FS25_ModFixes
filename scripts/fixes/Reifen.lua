@@ -52,4 +52,50 @@ function F.register(reg)
             end)
         }
     end})
+    reg:register({id="RV_EWFS_RETIRED",prepare=function(env)
+        local w=env.ReifenVerschleissWegfahrsperre
+        if type(w)~="table" or w.VERSION~="TEST2_3_30_EWFS_ALL_GAS_PATHS"
+            or type(w.registeredVehicles)~="table" or type(w.nodeVehicles)~="table"
+            or type(w.shapeVehicles)~="table" or type(w.lockedVehicles)~="table" then
+            return nil,"EWFS_CONTRACT"
+        end
+        local function guard(row,original,v,...)
+            if retired(v) then row.count=row.count+1;return end
+            return original(v,...)
+        end
+        local elapsed=1000
+        local function cleanup(row)
+            local removed={}
+            -- Only final deletion proves the old object's lock is no
+            -- longer needed. Never infer deletion from a missing shape.
+            for _,key in ipairs({"registeredVehicles","lockedVehicles","startTime","lockedSpeedLimit",
+                "originalBrakeForce","controlVehicleWrapped","adWearCruiseOriginal","adWearCruiseLastCap","rollerMaxForwardSpeedState"}) do
+                local t=w[key]
+                if type(t)=="table" then
+                    for v in pairs(t) do
+                        if type(v)=="table" and v.isDeleted==true then t[v]=nil;removed[v]=true end
+                    end
+                end
+            end
+            for _,key in ipairs({"nodeVehicles","shapeVehicles"}) do
+                for id,v in pairs(w[key]) do
+                    if type(v)=="table" and v.isDeleted==true then w[key][id]=nil;removed[v]=true end
+                end
+            end
+            for _ in pairs(removed) do row.count=row.count+1 end
+        end
+        return {
+            method(w,"registerVehicle",guard),method(w,"refreshVehicleState",guard),
+            method(w,"reset",guard),
+            method(w,"update",function(row,original,dt,...)
+                -- Inspect the owner maps at most 1Hz, no extra fleet scan.
+                -- Private mission discovery remains the owner's job.
+                if type(dt)=="number" and dt>=0 and dt<math.huge then
+                    elapsed=elapsed+dt
+                    if elapsed>=1000 then elapsed=0;cleanup(row) end
+                end
+                return original(dt,...)
+            end)
+        }
+    end})
 end

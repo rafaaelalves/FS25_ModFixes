@@ -61,3 +61,27 @@ ModFixes:loadMap();ModFixes:update(1000);assert(ModFixes.registry.rows.RV_RETIRE
 ModFixes:consoleDisable("RV_RETIRED_CORE");assert(c.update==original)
 ModFixes:deleteMap();assert(visual.refreshAttachedImplementVisuals==original)
 print("ModFixes foundation harness: OK")
+
+-- EWFS: completed deletion removes public references, while a merely
+-- deleting object's existing lock and a live object's state stay intact.
+local w={VERSION="TEST2_3_30_EWFS_ALL_GAS_PATHS",registeredVehicles={},lockedVehicles={},startTime={},
+    nodeVehicles={},shapeVehicles={},rollerMaxForwardSpeedState={},
+    update=original,registerVehicle=original,refreshVehicleState=original,reset=original}
+env.ReifenVerschleissWegfahrsperre=w
+local ew=ModFixesRegistry.new();ModFixesReifen.register(ew)
+assert(ew:install("RV_EWFS_RETIRED",env))
+for _,v in ipairs({live,dead,deleting}) do w.registeredVehicles[v]=true;w.lockedVehicles[v]=true;w.startTime[v]=10;w.rollerMaxForwardSpeedState[v]={original=10} end
+w.nodeVehicles[1]=dead;w.nodeVehicles[2]=live;w.nodeVehicles[3]=deleting
+w.shapeVehicles[10]=dead;w.shapeVehicles[11]=live
+local before=calls
+w.registerVehicle(dead);w.refreshVehicleState(deleting);w.reset(dead);assert(calls==before)
+local a,b,d=w.update(16);assert(a==7 and b==nil and d==9)
+assert(w.registeredVehicles[dead]==nil and w.nodeVehicles[1]==nil and w.shapeVehicles[10]==nil)
+assert(w.rollerMaxForwardSpeedState[dead]==nil and w.lockedVehicles[dead]==nil)
+assert(w.registeredVehicles[live] and w.registeredVehicles[deleting] and w.lockedVehicles[deleting])
+assert(w.nodeVehicles[2]==live and w.shapeVehicles[11]==live)
+assert(ew.rows.RV_EWFS_RETIRED.count==4)
+ew:stop();assert(w.update==original and w.reset==original)
+w.VERSION="unknown";local no=ModFixesRegistry.new();ModFixesReifen.register(no)
+assert(not no:install("RV_EWFS_RETIRED",env))
+print("EWFS retired public boundary harness: OK")
