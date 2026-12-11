@@ -16,8 +16,14 @@ local function clearSelection(row,self)
     -- No private-state access, wear reset or persistence change.
 end
 local function method(t,key,invoke) return {target=t,key=key,invoke=invoke} end
+local function ownerCoversPublicGuards(env)
+    local c=env.ReifenVerschleissCore
+    return c and c.LOCAL_LIFECYCLE_PATCH_VERSION=="2026-12-11.2"
+        and c.MF_RESIDUAL_CONTRACT=="RV_OWNER_RESIDUAL_V2"
+end
 function F.register(reg)
     reg:register({id="RV_RETIRED_CORE",prepare=function(env)
+        if ownerCoversPublicGuards(env) then return nil,"OWNER_PATCH_SUPERSEDES" end
         local c=env.ReifenVerschleissCore
         return {
             method(c,"update",function(row,original,self,...)
@@ -36,6 +42,7 @@ function F.register(reg)
         }
     end})
     reg:register({id="RV_RETIRED_VISUAL",prepare=function(env)
+        if ownerCoversPublicGuards(env) then return nil,"OWNER_PATCH_SUPERSEDES" end
         local v,m=env.ReifenVerschleissVisual,env.RPMudOverlayCompatibility
         return {
             method(v,"refreshVehicleWearVisualsImmediate",function(row,original,vehicle,...)

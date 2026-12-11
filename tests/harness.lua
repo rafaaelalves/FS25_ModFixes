@@ -85,3 +85,18 @@ ew:stop();assert(w.update==original and w.reset==original)
 w.VERSION="unknown";local no=ModFixesRegistry.new();ModFixesReifen.register(no)
 assert(not no:install("RV_EWFS_RETIRED",env))
 print("EWFS retired public boundary harness: OK")
+
+-- Only the exact residual owner contract is admitted. Its private
+-- lifecycle work supersedes the public core/visual fallback groups.
+w.VERSION="TEST2_3_30_EWFS_ALL_GAS_PATHS"
+c.LOCAL_LIFECYCLE_PATCH_VERSION="2026-12-11.2";c.MF_RESIDUAL_CONTRACT="RV_OWNER_RESIDUAL_V2"
+c.getOwnerExtensionApiVersion=function()return 1 end
+assert(ModFixesDetector.reifen()==env)
+local mix=ModFixesRegistry.new();ModFixesReifen.register(mix)
+assert(not mix:install("RV_RETIRED_CORE",env) and mix.rows.RV_RETIRED_CORE.reason=="OWNER_PATCH_SUPERSEDES")
+assert(not mix:install("RV_RETIRED_VISUAL",env) and mix:install("RV_EWFS_RETIRED",env))
+mix:stop()
+c.MF_RESIDUAL_CONTRACT="unknown";assert(not ModFixesDetector.reifen())
+c.MF_RESIDUAL_CONTRACT="RV_OWNER_RESIDUAL_V2";c.getOwnerExtensionApiVersion=function()return 2 end
+assert(not ModFixesDetector.reifen())
+print("Exact residual owner boundary: OK")

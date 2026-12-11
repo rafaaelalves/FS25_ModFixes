@@ -22,6 +22,10 @@ function D.reifen()
     local ok,api=pcall(c.getCompatibilityApiVersion)
     if not ok or api~=1 or c.VERSION~="DEV_1_2_2_68_COMPAT_API_TEST" then return nil,"API_OR_SOURCE_MARKER" end
     -- No double application with the previously delivered local patch.
-    if c.LOCAL_LIFECYCLE_PATCH_VERSION~=nil then return nil,"LOCAL_PATCH_PRESENT" end
+    if c.LOCAL_LIFECYCLE_PATCH_VERSION~=nil
+        and not (c.LOCAL_LIFECYCLE_PATCH_VERSION=="2026-12-11.2"
+            and c.MF_RESIDUAL_CONTRACT=="RV_OWNER_RESIDUAL_V2"
+            and type(c.getOwnerExtensionApiVersion)=="function"
+            and c.getOwnerExtensionApiVersion()==1) then return nil,"LOCAL_PATCH_PRESENT" end
     return env,n
 end
