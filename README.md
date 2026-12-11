@@ -2,7 +2,7 @@
 
 Independent corrections for third-party Farming Simulator 25 mods. No dependency on Realism Compatibility (RC) or Realism Extensions (RE). No vendor source or assets are included.
 
-**Status:** 0.1.0.0 experimental foundation; no FS25 runtime validation yet. Single-player only. Use a copied save. Do not install with the previous standalone ReifenDiagnostics addon or a locally patched Reifen unless explicitly audited together.
+**Status:** 0.1.1.0 experimental foundation; no FS25 runtime validation yet. Single-player only. Use a copied save. Do not install with the previous standalone ReifenDiagnostics addon or an unknown locally patched Reifen. Residual patch 2026-12-11.2 with exact contract RV_OWNER_RESIDUAL_V2 is explicitly recognized: overlapping guards skip, EWFS public cleanup remains eligible.
 
 ## First supported family
 
@@ -10,10 +10,11 @@ Independent corrections for third-party Farming Simulator 25 mods. No dependency
 |---|---|---|---|
 | RV_RETIRED_CORE | Reifen 1.2.2.70 | on | Reject explicitly deleted/deleting vehicles at public core entrypoints; clear retired current selection |
 | RV_RETIRED_VISUAL | Reifen 1.2.2.70 | on | Reject explicitly retired vehicles at public immediate visual entrypoints |
+| RV_EWFS_RETIRED | Reifen 1.2.2.70 | on | Reject retired public registration/refresh/reset; periodically remove completed-deletion references from EWFS maps |
 
-Private manifests, live wheel rebuilds, EWFS and owner wear transfer are **not fixed** by this release. No claims of FPS gains.
+Private manifests, live wheel rebuilds, the private EWFS update loop and owner wear transfer are **not fixed** by this release. No claims of FPS gains. With exact residual patch V2, the two superseded groups report SUPERSEDED, rather than an incompatibility. The independent EWFS guard may remain active. Local patch is not distributed through this repository.
 
-Edit scripts/Config.lua before packing to disable each fix. In game: `mfStatus`, `mfDisable RV_RETIRED_CORE`, `mfDisable RV_RETIRED_VISUAL`. Disabling takes effect for this session; reload to apply config again. No live re-enable or forced hook repair.
+Edit scripts/Config.lua before packing to disable each fix. In game: `mfStatus`, `mfDisable RV_RETIRED_CORE`, `mfDisable RV_RETIRED_VISUAL`, `mfDisable RV_EWFS_RETIRED`. Disabling takes effect for this session; reload to apply config again. No live re-enable or forced hook repair.
 
 See [project rules](docs/PROJECT.md), [Reifen audit](docs/fixes/REIFEN.md), [changelog](CHANGELOG.md). Build via Actions or `python3 tools/build.py`; run `lua5.4 tests/harness.lua` from repository root. Copy only the generated ZIP to the mods folder.
 

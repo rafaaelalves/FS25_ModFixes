@@ -93,7 +93,7 @@ c.LOCAL_LIFECYCLE_PATCH_VERSION="2026-12-11.2";c.MF_RESIDUAL_CONTRACT="RV_OWNER_
 c.getOwnerExtensionApiVersion=function()return 1 end
 assert(ModFixesDetector.reifen()==env)
 local mix=ModFixesRegistry.new();ModFixesReifen.register(mix)
-assert(not mix:install("RV_RETIRED_CORE",env) and mix.rows.RV_RETIRED_CORE.reason=="OWNER_PATCH_SUPERSEDES")
+assert(not mix:install("RV_RETIRED_CORE",env) and mix.rows.RV_RETIRED_CORE.reason=="OWNER_PATCH_SUPERSEDES" and mix.rows.RV_RETIRED_CORE.state=="SUPERSEDED")
 assert(not mix:install("RV_RETIRED_VISUAL",env) and mix:install("RV_EWFS_RETIRED",env))
 mix:stop()
 c.MF_RESIDUAL_CONTRACT="unknown";assert(not ModFixesDetector.reifen())

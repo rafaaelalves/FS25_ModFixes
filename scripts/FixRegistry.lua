@@ -30,7 +30,7 @@ function R:install(id,env)
     if not row or row.state~="PENDING" then return false end
     local ok,specs,why=pcall(def.prepare,env)
     if not ok or type(specs)~="table" or #specs==0 then
-        row.state="UNSUPPORTED";row.reason=ok and (why or "CONTRACT") or "PREPARE_ERROR";return false
+        row.state=ok and why=="OWNER_PATCH_SUPERSEDES" and "SUPERSEDED" or "UNSUPPORTED";row.reason=ok and (why or "CONTRACT") or "PREPARE_ERROR";return false
     end
     -- Validate whole set before changing any callable.
     for i,s in ipairs(specs) do

@@ -1,4 +1,4 @@
-ModFixes={VERSION="0.1.0.0"}
+ModFixes={VERSION="0.1.1.0"}
 local M=ModFixes
 local function out(s) print("[ModFixes] "..s) end
 local function singlePlayer()
