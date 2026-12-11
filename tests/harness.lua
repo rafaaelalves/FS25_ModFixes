@@ -118,3 +118,13 @@ local unknownEW=ModFixesRegistry.new();ModFixesReifen.register(unknownEW)
 assert(not unknownEW:install("RV_EWFS_RETIRED",env) and unknownEW.rows.RV_EWFS_RETIRED.reason=="UNKNOWN_EWFS_PATCH")
 assert(w.update==original)
 print("EWFS ownership follow-up contract: OK")
+
+-- Exact contact-readiness follow-up retains the core API and supersession.
+w.LOCAL_EWFS_PATCH_VERSION="2026-12-11.3"
+c.LOCAL_CONTACT_PATCH_VERSION="2026-12-11.4"
+assert(ModFixesDetector.reifen()==env)
+local contact=ModFixesRegistry.new();ModFixesReifen.register(contact)
+assert(not contact:install("RV_RETIRED_CORE",env) and not contact:install("RV_RETIRED_VISUAL",env))
+assert(contact:install("RV_EWFS_RETIRED",env));contact:stop()
+c.LOCAL_CONTACT_PATCH_VERSION="unknown";assert(not ModFixesDetector.reifen())
+print("Contact readiness follow-up contract: OK")

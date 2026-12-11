@@ -27,5 +27,9 @@ function D.reifen()
             and c.MF_RESIDUAL_CONTRACT=="RV_OWNER_RESIDUAL_V2"
             and type(c.getOwnerExtensionApiVersion)=="function"
             and c.getOwnerExtensionApiVersion()==1) then return nil,"LOCAL_PATCH_PRESENT" end
+    if c.LOCAL_CONTACT_PATCH_VERSION~=nil
+        and not (c.LOCAL_CONTACT_PATCH_VERSION=="2026-12-11.4"
+            and c.LOCAL_LIFECYCLE_PATCH_VERSION=="2026-12-11.2"
+            and c.MF_RESIDUAL_CONTRACT=="RV_OWNER_RESIDUAL_V2") then return nil,"UNKNOWN_CONTACT_PATCH" end
     return env,n
 end
