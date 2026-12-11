@@ -100,3 +100,21 @@ c.MF_RESIDUAL_CONTRACT="unknown";assert(not ModFixesDetector.reifen())
 c.MF_RESIDUAL_CONTRACT="RV_OWNER_RESIDUAL_V2";c.getOwnerExtensionApiVersion=function()return 2 end
 assert(not ModFixesDetector.reifen())
 print("Exact residual owner boundary: OK")
+
+-- Audited EWFS-only follow-up: preserve core/visual supersession and public
+-- retirement cleanup, including table-valued brake ownership records.
+c.getOwnerExtensionApiVersion=function()return 1 end
+w.LOCAL_EWFS_PATCH_VERSION="2026-12-11.3"
+assert(ModFixesDetector.reifen()==env)
+local final=ModFixesRegistry.new();ModFixesReifen.register(final)
+assert(not final:install("RV_RETIRED_CORE",env) and not final:install("RV_RETIRED_VISUAL",env))
+assert(final:install("RV_EWFS_RETIRED",env))
+w.originalBrakeForce={[dead]={motor={},base=4,last=104},[live]={motor={},base=6,last=106}}
+w.registeredVehicles[dead]=true;w.update(16)
+assert(w.originalBrakeForce[dead]==nil and w.originalBrakeForce[live].last==106)
+final:stop()
+w.LOCAL_EWFS_PATCH_VERSION="unknown"
+local unknownEW=ModFixesRegistry.new();ModFixesReifen.register(unknownEW)
+assert(not unknownEW:install("RV_EWFS_RETIRED",env) and unknownEW.rows.RV_EWFS_RETIRED.reason=="UNKNOWN_EWFS_PATCH")
+assert(w.update==original)
+print("EWFS ownership follow-up contract: OK")

@@ -2,7 +2,7 @@
 
 Independent corrections for third-party Farming Simulator 25 mods. No dependency on Realism Compatibility (RC) or Realism Extensions (RE). No vendor source or assets are included.
 
-**Status:** 0.1.1.0 experimental foundation; no FS25 runtime validation yet. Single-player only. Use a copied save. Do not install with the previous standalone ReifenDiagnostics addon or an unknown locally patched Reifen. Residual patch 2026-12-11.2 with exact contract RV_OWNER_RESIDUAL_V2 is explicitly recognized: overlapping guards skip, EWFS public cleanup remains eligible.
+**Status:** 0.1.1.0 experimental foundation; no FS25 runtime validation yet. Single-player only. Use a copied save. Do not install with the previous standalone ReifenDiagnostics addon or an unknown locally patched Reifen. Residual patch 2026-12-11.2 with exact contract RV_OWNER_RESIDUAL_V2 is explicitly recognized: overlapping guards skip, EWFS public cleanup remains eligible. The separately marked EWFS follow-up 2026-12-11.3 is also audited; unknown EWFS patch markers refuse that group.
 
 ## First supported family
 

@@ -66,6 +66,10 @@ function F.register(reg)
             or type(w.shapeVehicles)~="table" or type(w.lockedVehicles)~="table" then
             return nil,"EWFS_CONTRACT"
         end
+        -- V2 core ABI is unchanged; the separate EWFS ownership revision
+        -- preserves the public cache tables consumed by this correction.
+        if w.LOCAL_EWFS_PATCH_VERSION~=nil
+            and w.LOCAL_EWFS_PATCH_VERSION~="2026-12-11.3" then return nil,"UNKNOWN_EWFS_PATCH" end
         local function guard(row,original,v,...)
             if retired(v) then row.count=row.count+1;return end
             return original(v,...)
