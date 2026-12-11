@@ -1,0 +1,27 @@
+ModFixesDetector={}
+local D=ModFixesDetector
+function D.reifen()
+    if not g_modManager or type(g_modManager.getActiveMods)~="function"
+        or type(g_modManager.getModByName)~="function" then return nil,"WAIT_MANAGER",true end
+    local active=g_modManager:getActiveMods()
+    if type(active)~="table" then return nil,"WAIT_ACTIVE_MODS",true end
+    local names={}
+    for key,mod in pairs(active) do
+        local name=type(mod)=="string" and mod or (type(mod)=="table" and (mod.name or mod.modName or mod.id)) or (type(key)=="string" and key)
+        if type(name)=="string" and (name=="FS25_Reifenverschleiss" or name:sub(1,#"FS25_Reifenverschleiss_RELEASE_")=="FS25_Reifenverschleiss_RELEASE_") then names[name]=true end
+    end
+    local n,count=nil,0
+    for name in pairs(names) do n=name;count=count+1 end
+    if count~=1 then return nil,count==0 and "ABSENT" or "AMBIGUOUS" end
+    local info=g_modManager:getModByName(n)
+    local version=info and (info.version or info.versionString or (info.modDesc and (info.modDesc.version or info.modDesc.versionString)))
+    if tostring(version)~="1.2.2.70" then return nil,"VERSION:"..tostring(version) end
+    local env=_G[n]
+    local c=type(env)=="table" and env.ReifenVerschleissCore
+    if type(c)~="table" or type(c.getCompatibilityApiVersion)~="function" then return nil,"WAIT_CORE",true end
+    local ok,api=pcall(c.getCompatibilityApiVersion)
+    if not ok or api~=1 or c.VERSION~="DEV_1_2_2_68_COMPAT_API_TEST" then return nil,"API_OR_SOURCE_MARKER" end
+    -- No double application with the previously delivered local patch.
+    if c.LOCAL_LIFECYCLE_PATCH_VERSION~=nil then return nil,"LOCAL_PATCH_PRESENT" end
+    return env,n
+end

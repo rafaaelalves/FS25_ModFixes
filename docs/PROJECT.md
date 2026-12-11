@@ -1,0 +1,10 @@
+# Project charter and maintenance policy
+
+- MF fixes intrinsic upstream defects or measured redundant work. RC owns inter-mod composition and owner contracts. RE owns new simulation. No required dependencies between the projects.
+- Prefer a small owner PR or documented public extension point. Never ship copied vendor sources/assets, private debug upvalues, global native API overrides, arbitrary source loaders, or a complete replacement simulation.
+- Each fix has ID, exact supported version/identity, runtime API contract, independent enable, reproducible evidence, test, limits and retirement trigger. Version/source markers are NOT byte signatures. A future owner release is refused by default. Unknown hook chains are not forcibly reordered.
+- Install once after confirmed SP load; bounded discovery; validate full group before assignment; preserve return arity, nils and errors on normal calls. Only restore wrappers still owned. Later outer hook causes that group to become dormant, never fight it. Disabling cannot undo already executed legitimate actions.
+- Config is local source configuration initially, not persistent save state. Diagnostics and profiler are separate optional development tools. No continuous fleet scan by MF. No new physics/owner persistence writes.
+- Test exact owner semantics in a mocked engine, regression cases including inactive/unknown versions, valid/invalid vehicles, subsequent wrapper, repeated map load, no state mutation on refusal. Then live copied-save evidence, not CI alone. No MP until dedicated audit.
+- Lifecycle fixes outside accessible entrypoints remain owner changes. A disposable exact-hash local patch is fallback, not MF dependency. No upstream PR before user approval; check license. Public repo without selected license: do not add a license unilaterally.
+- Acceptance and release: review development branch, CI, live test, document results, then main/release. Remove fix when upstream reproducer passes or contract superseded; do not silently broaden allowlist.

@@ -1,0 +1,17 @@
+name: ModFixes CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - run: find scripts tests -name '*.lua' -exec luac5.4 -p {} \;
+      - run: lua5.4 tests/harness.lua
+      - run: python3 tools/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FS25_ModFixes-${{ github.sha }}
+          path: dist/FS25_ModFixes.zip
