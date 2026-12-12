@@ -33,3 +33,29 @@ function D.reifen()
             and c.MF_RESIDUAL_CONTRACT=="RV_OWNER_RESIDUAL_V2") then return nil,"UNKNOWN_CONTACT_PATCH" end
     return env,n
 end
+
+-- Each family resolves its own prerequisites. Never infer active from installed.
+function D.courseplayPersonnel()
+    if not g_modManager or type(g_modManager.getActiveMods)~="function"
+        or type(g_modManager.getModByName)~="function" then return nil,"WAIT_MANAGER",true end
+    local active=g_modManager:getActiveMods()
+    if type(active)~="table" then return nil,"WAIT_ACTIVE_MODS",true end
+    local names={}
+    for key,mod in pairs(active) do
+        local n=type(mod)=="string" and mod or (type(mod)=="table" and (mod.name or mod.modName or mod.id)) or (type(key)=="string" and key)
+        if type(n)=="string" then names[n]=true end
+    end
+    if names.FS25_CourseplayPersonnelCompat then return nil,"STANDALONE_PRESENT" end
+    if not names.FS25_Courseplay or not names.FS25_HelperPersonnel then return nil,"ABSENT" end
+    local function version(n)
+        local info=g_modManager:getModByName(n)
+        return tostring(info and (info.version or info.versionString or (info.modDesc and (info.modDesc.version or info.modDesc.versionString))))
+    end
+    if version("FS25_Courseplay")~="8.1.0.3" or version("FS25_HelperPersonnel")~="1.1.4.2" then
+        return nil,"PAIR_VERSION:"..version("FS25_Courseplay").."/"..version("FS25_HelperPersonnel")
+    end
+    if type(AIJobStartRequestEvent)~="table" or type(AIJobStartRequestEvent.new)~="function" then
+        return nil,"WAIT_EVENT",true
+    end
+    return {event=AIJobStartRequestEvent}
+end
