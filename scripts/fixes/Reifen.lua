@@ -22,7 +22,7 @@ local function ownerCoversPublicGuards(env)
         and c.MF_RESIDUAL_CONTRACT=="RV_OWNER_RESIDUAL_V2"
 end
 function F.register(reg)
-    reg:register({id="RV_RETIRED_CORE",prepare=function(env)
+    reg:register({id="RV_RETIRED_CORE",detect=ModFixesDetector.reifen,prepare=function(env)
         if ownerCoversPublicGuards(env) then return nil,"OWNER_PATCH_SUPERSEDES" end
         local c=env.ReifenVerschleissCore
         return {
@@ -41,7 +41,7 @@ function F.register(reg)
             end)
         }
     end})
-    reg:register({id="RV_RETIRED_VISUAL",prepare=function(env)
+    reg:register({id="RV_RETIRED_VISUAL",detect=ModFixesDetector.reifen,prepare=function(env)
         if ownerCoversPublicGuards(env) then return nil,"OWNER_PATCH_SUPERSEDES" end
         local v,m=env.ReifenVerschleissVisual,env.RPMudOverlayCompatibility
         return {
@@ -59,7 +59,7 @@ function F.register(reg)
             end)
         }
     end})
-    reg:register({id="RV_EWFS_RETIRED",prepare=function(env)
+    reg:register({id="RV_EWFS_RETIRED",detect=ModFixesDetector.reifen,prepare=function(env)
         local w=env.ReifenVerschleissWegfahrsperre
         if type(w)~="table" or w.VERSION~="TEST2_3_30_EWFS_ALL_GAS_PATHS"
             or type(w.registeredVehicles)~="table" or type(w.nodeVehicles)~="table"
