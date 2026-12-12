@@ -132,8 +132,8 @@ print("Contact readiness follow-up contract: OK")
 
 -- No Reifen required. Confirm exact pair, late event discovery, returns,
 -- stale work, unload, drift, independent failures and standalone exclusion.
-active={"FS25_Courseplay","FS25_HelperPersonnel"}
-local versions={FS25_Courseplay="8.1.0.3",FS25_HelperPersonnel="1.1.4.2"}
+active={"FS25_Courseplay","FS25_PersonnelManagement"}
+local versions={FS25_Courseplay="8.1.0.3",FS25_PersonnelManagement="1.1.4.2"}
 g_modManager.getModByName=function(_,n)return {version=versions[n]}end
 local cpFrame={startJobPending=true}
 local cpMenu={isOpen=true,pageCourseGenerator=cpFrame}
@@ -175,12 +175,16 @@ ModFixes:update(16);assert(closes==1)
 ModFixes:update(1000);assert(ModFixes.registry.rows.CP_PM_HANDOFF.reason=="HOOK_CHANGED")
 ModFixes:deleteMap();assert(AIJobStartRequestEvent.new==outer)
 AIJobStartRequestEvent.new=constructor
-active={"FS25_Courseplay","FS25_HelperPersonnel","FS25_CourseplayPersonnelCompat"}
+active={"FS25_Courseplay","FS25_PersonnelManagement","FS25_CourseplayPersonnelCompat"}
 ModFixes:loadMap();ModFixes:update(1000)
 assert(ModFixes.registry.rows.CP_PM_HANDOFF.state=="SUPERSEDED" and AIJobStartRequestEvent.new==constructor)
 ModFixes:deleteMap()
-active={"FS25_Courseplay","FS25_HelperPersonnel"}
-versions.FS25_HelperPersonnel="9.0.0.0"
+active={"FS25_Courseplay","FS25_PersonnelManagement"}
+versions.FS25_PersonnelManagement="1.1.4.5"
+ModFixes:loadMap();ModFixes:update(1000)
+assert(ModFixes.registry.rows.CP_PM_HANDOFF.state=="ACTIVE")
+ModFixes:deleteMap();assert(AIJobStartRequestEvent.new==constructor)
+versions.FS25_PersonnelManagement="9.0.0.0"
 ModFixes:loadMap();ModFixes:update(1000)
 assert(ModFixes.registry.rows.CP_PM_HANDOFF.state=="UNSUPPORTED" and AIJobStartRequestEvent.new==constructor)
 ModFixes:deleteMap()
