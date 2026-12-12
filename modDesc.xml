@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="111">
   <author>Rafael Alves</author>
-  <version>0.1.1.0</version>
+  <version>0.2.0.0</version>
   <title><en>ModFixes</en><br>ModFixes</br></title>
   <description><en>Independent version-gated mod corrections. Experimental.</en><br>Correções independentes de mods. Experimental.</br></description>
   <iconFilename>icon.dds</iconFilename>
@@ -11,6 +11,7 @@
     <sourceFile filename="scripts/ModDetector.lua"/>
     <sourceFile filename="scripts/FixRegistry.lua"/>
     <sourceFile filename="scripts/fixes/Reifen.lua"/>
+    <sourceFile filename="scripts/fixes/CourseplayPersonnel.lua"/>
     <sourceFile filename="scripts/Core.lua"/>
   </extraSourceFiles>
 </modDesc>
