@@ -46,13 +46,14 @@ function D.courseplayPersonnel()
         if type(n)=="string" then names[n]=true end
     end
     if names.FS25_CourseplayPersonnelCompat then return nil,"STANDALONE_PRESENT" end
-    if not names.FS25_Courseplay or not names.FS25_HelperPersonnel then return nil,"ABSENT" end
+    if not names.FS25_Courseplay or not names.FS25_PersonnelManagement then return nil,"ABSENT" end
     local function version(n)
         local info=g_modManager:getModByName(n)
         return tostring(info and (info.version or info.versionString or (info.modDesc and (info.modDesc.version or info.modDesc.versionString))))
     end
-    if version("FS25_Courseplay")~="8.1.0.3" or version("FS25_HelperPersonnel")~="1.1.4.2" then
-        return nil,"PAIR_VERSION:"..version("FS25_Courseplay").."/"..version("FS25_HelperPersonnel")
+    local pm=version("FS25_PersonnelManagement")
+    if version("FS25_Courseplay")~="8.1.0.3" or (pm~="1.1.4.2" and pm~="1.1.4.5") then
+        return nil,"PAIR_VERSION:"..version("FS25_Courseplay").."/"..version("FS25_PersonnelManagement")
     end
     if type(AIJobStartRequestEvent)~="table" or type(AIJobStartRequestEvent.new)~="function" then
         return nil,"WAIT_EVENT",true
