@@ -2,6 +2,7 @@ dofile("scripts/Config.lua")
 dofile("scripts/ModDetector.lua")
 dofile("scripts/FixRegistry.lua")
 dofile("scripts/fixes/Reifen.lua")
+dofile("scripts/fixes/CourseplayPersonnel.lua")
 dofile("scripts/Core.lua")
 local calls=0
 local function original(...) calls=calls+1;return 7,nil,9 end
@@ -128,3 +129,63 @@ assert(not contact:install("RV_RETIRED_CORE",env) and not contact:install("RV_RE
 assert(contact:install("RV_EWFS_RETIRED",env));contact:stop()
 c.LOCAL_CONTACT_PATCH_VERSION="unknown";assert(not ModFixesDetector.reifen())
 print("Contact readiness follow-up contract: OK")
+
+-- No Reifen required. Confirm exact pair, late event discovery, returns,
+-- stale work, unload, drift, independent failures and standalone exclusion.
+active={"FS25_Courseplay","FS25_PersonnelManagement"}
+local versions={FS25_Courseplay="8.1.0.3",FS25_PersonnelManagement="1.1.4.2"}
+g_modManager.getModByName=function(_,n)return {version=versions[n]}end
+local cpFrame={startJobPending=true}
+local cpMenu={isOpen=true,pageCourseGenerator=cpFrame}
+local closes=0
+cpMenu.exitMenu=function(self)closes=closes+1;self.isOpen=false;cpFrame.startJobPending=false end
+g_gui={guis={CpInGameMenu={target=cpMenu}}}
+local marked={helperPersonnelCancelStart=true}
+local normal={}
+local constructor=function(mark)
+    if mark=="error" then error("native error",0) end
+    return mark and marked or normal,nil,9
+end
+AIJobStartRequestEvent=nil
+ModFixes:loadMap();ModFixes:update(1000)
+assert(ModFixes.registry.rows.RV_RETIRED_CORE.state=="INACTIVE")
+assert(ModFixes.registry.rows.CP_PM_HANDOFF.state=="PENDING")
+AIJobStartRequestEvent={new=constructor};ModFixes:update(1000)
+local cpRow=ModFixes.registry.rows.CP_PM_HANDOFF
+assert(cpRow.state=="ACTIVE")
+local e,h,t=AIJobStartRequestEvent.new(false);assert(e==normal and h==nil and t==9)
+ModFixes:update(16);assert(closes==0)
+e,h,t=AIJobStartRequestEvent.new(true);assert(e==marked and h==nil and t==9 and closes==0)
+ModFixes:update(16);assert(closes==1 and cpRow.count==1 and not cpMenu.isOpen)
+local ok,err=pcall(AIJobStartRequestEvent.new,"error");assert(not ok and err=="native error")
+cpMenu.isOpen=true;cpFrame.startJobPending=true
+AIJobStartRequestEvent.new(true);cpFrame.startJobPending=false
+ModFixes:update(16);assert(closes==1)
+cpFrame.startJobPending=true;AIJobStartRequestEvent.new(true)
+g_gui.guis.CpInGameMenu={target={isOpen=true,pageCourseGenerator={startJobPending=true}}}
+ModFixes:update(16);assert(closes==1)
+g_gui.guis.CpInGameMenu={target=cpMenu}
+AIJobStartRequestEvent.new(true);ModFixes:deleteMap();assert(AIJobStartRequestEvent.new==constructor)
+ModFixes:loadMap();ModFixes:update(1000);assert(closes==1)
+AIJobStartRequestEvent.new(true)
+local wrapped=AIJobStartRequestEvent.new
+local outer=function(...)return wrapped(...)end
+AIJobStartRequestEvent.new=outer
+ModFixes:update(16);assert(closes==1)
+ModFixes:update(1000);assert(ModFixes.registry.rows.CP_PM_HANDOFF.reason=="HOOK_CHANGED")
+ModFixes:deleteMap();assert(AIJobStartRequestEvent.new==outer)
+AIJobStartRequestEvent.new=constructor
+active={"FS25_Courseplay","FS25_PersonnelManagement","FS25_CourseplayPersonnelCompat"}
+ModFixes:loadMap();ModFixes:update(1000)
+assert(ModFixes.registry.rows.CP_PM_HANDOFF.state=="SUPERSEDED" and AIJobStartRequestEvent.new==constructor)
+ModFixes:deleteMap()
+active={"FS25_Courseplay","FS25_PersonnelManagement"}
+versions.FS25_PersonnelManagement="1.1.4.5"
+ModFixes:loadMap();ModFixes:update(1000)
+assert(ModFixes.registry.rows.CP_PM_HANDOFF.state=="ACTIVE")
+ModFixes:deleteMap();assert(AIJobStartRequestEvent.new==constructor)
+versions.FS25_PersonnelManagement="9.0.0.0"
+ModFixes:loadMap();ModFixes:update(1000)
+assert(ModFixes.registry.rows.CP_PM_HANDOFF.state=="UNSUPPORTED" and AIJobStartRequestEvent.new==constructor)
+ModFixes:deleteMap()
+print("Independent CP/PM handoff harness: OK")
