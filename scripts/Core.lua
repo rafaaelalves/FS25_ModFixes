@@ -1,4 +1,4 @@
-ModFixes={VERSION="0.1.1.0"}
+ModFixes={VERSION="0.2.0.0"}
 local M=ModFixes
 local function out(s) print("[ModFixes] "..s) end
 local function singlePlayer()
@@ -16,6 +16,7 @@ function M:loadMap()
     if self.registry then self.registry:stop() end
     self.registry=ModFixesRegistry.new()
     ModFixesReifen.register(self.registry)
+    ModFixesCourseplayPersonnel.register(self.registry)
     self.elapsed=0;self.checkMs=0;self.finished=false;self.nextAttempt=ModFixesConfig.startupDelayMs
     if type(addConsoleCommand)=="function" then
         addConsoleCommand("mfStatus","Show ModFixes status","consoleStatus",self)
@@ -30,7 +31,7 @@ function M:consoleStatus()
     if not self.registry then return "No mission" end
     for _,id in ipairs(self.registry.order) do
         local row=self.registry.rows[id]
-        out(id.." state="..row.state.." reason="..tostring(row.reason).." interventions="..row.count.." drift="..(row.drift or 0))
+        out(id.." state="..row.state.." reason="..tostring(row.reason).." interventions="..row.count.." drift="..(row.drift or 0)..(row.lastHandoff and (" handoff="..row.lastHandoff) or ""))
     end
     return "ModFixes status written to log"
 end
@@ -46,30 +47,36 @@ function M:update(dt)
     self.elapsed=self.elapsed+dt
     if not self.finished and self.elapsed>=self.nextAttempt then
         self.nextAttempt=self.elapsed+1000
-        local env,why,retry
-        if singlePlayer() then
-            local ok
-            ok,env,why,retry=pcall(ModFixesDetector.reifen)
-            if not ok then env=nil;why="DETECTOR_ERROR";retry=false end
-        else why="SP_NOT_CONFIRMED";retry=true end
-        if env or not retry or self.elapsed>=ModFixesConfig.startupDeadlineMs then
-            self.finished=true
-            for _,id in ipairs(self.registry.order) do
-                local row=self.registry.rows[id]
-                if row.state=="PENDING" then
-                    if env then self.registry:install(id,env)
-                    else row.state=why=="ABSENT" and "INACTIVE" or "UNSUPPORTED";row.reason=why end
-                end
+        local sp=singlePlayer()
+        local pending=false
+        for _,id in ipairs(self.registry.order) do
+            local row,def=self.registry.rows[id],self.registry.definitions[id]
+            if row.state=="PENDING" then
+                local env,why,retry
+                if sp then
+                    local ok
+                    ok,env,why,retry=pcall(def.detect)
+                    if not ok then env=nil;why="DETECTOR_ERROR";retry=false end
+                else why="SP_NOT_CONFIRMED";retry=true end
+                if env then self.registry:install(id,env)
+                elseif not retry or self.elapsed>=ModFixesConfig.startupDeadlineMs then
+                    row.state=why=="ABSENT" and "INACTIVE" or
+                        (why=="STANDALONE_PRESENT" and "SUPERSEDED" or "UNSUPPORTED")
+                    row.reason=why
+                else pending=true end
             end
-            self:consoleStatus()
         end
+        self.finished=not pending
+        if self.finished then self:consoleStatus() end
     end
-    if self.finished then
-        self.checkMs=self.checkMs+dt
-        if self.checkMs>=1000 then
-            self.checkMs=0
-            self.registry:check()
-        end
+    self.checkMs=self.checkMs+dt
+    if self.checkMs>=1000 then
+        self.checkMs=0
+        self.registry:check()
+    end
+    for _,id in ipairs(self.registry.order) do
+        local row,def=self.registry.rows[id],self.registry.definitions[id]
+        if row.active and def.tick then def.tick(row) end
     end
 end
 function M:deleteMap()
