@@ -2,7 +2,7 @@ from pathlib import Path
 import struct, zipfile, xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 desc=ET.parse(root/'modDesc.xml').getroot()
-assert desc.findtext('version')=='0.1.1.0'
+assert desc.findtext('version')=='0.2.0.0'
 paths=[e.attrib['filename'] for e in desc.findall('./extraSourceFiles/sourceFile')]
 assert len(paths)==len(set(paths))
 # Original simple 256px BGRA DDS icon, generated at build (no vendor assets).
