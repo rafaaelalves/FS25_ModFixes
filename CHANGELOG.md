@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0.0 (experimental)
+- Independent per-fix discovery and retry; one missing mod family cannot block another.
+- Migrate the previously validated CP/PM handoff to a version-gated, reversible registry module; stale deferred work discarded, original returns preserved, duplicate standalone rejected. New implementation needs live validation.
+- Explicit original WR policy; no transfer activation or vendor ZIP changes.
+
 ## 0.1.1.0 (experimental)
 - Explicitly admit the exact EWFS-only stabilization follow-up; test table-valued brake ownership cleanup and unknown-marker refusal.
 - Add isolated EWFS retired-public-entrypoint guard and bounded completed-deletion map cleanup.
