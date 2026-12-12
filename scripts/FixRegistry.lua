@@ -10,6 +10,7 @@ function R:register(def)
 end
 local function detach(row)
     row.active=false
+    row.pendingClose=nil
     local drift=0
     for i=#row.hooks,1,-1 do
         local h=row.hooks[i]
