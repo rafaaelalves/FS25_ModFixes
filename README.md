@@ -11,7 +11,7 @@ Independent corrections for third-party Farming Simulator 25 mods. No dependency
 | RV_RETIRED_CORE | Reifen 1.2.2.70 | on | Reject explicitly deleted/deleting vehicles at public core entrypoints; clear retired current selection |
 | RV_RETIRED_VISUAL | Reifen 1.2.2.70 | on | Reject explicitly retired vehicles at public immediate visual entrypoints |
 | RV_EWFS_RETIRED | Reifen 1.2.2.70 | on | Reject retired public registration/refresh/reset; periodically remove completed-deletion references from EWFS maps |
-| CP_PM_HANDOFF | Courseplay 8.1.0.3 + Personnel Management 1.1.4.2 | on | Deferred full-screen menu handoff; skips when old standalone addon is active |
+| CP_PM_HANDOFF | Courseplay 8.1.0.3 + Personnel Management 1.1.4.2 / 1.1.4.5 (source candidate) | on | Deferred full-screen menu handoff; skips when old standalone addon is active |
 
 Each family is independently detected; absence or rejection of Reifen cannot prevent CP/PM admission. See [CP/PM migration](docs/fixes/COURSEPLAY_PERSONNEL.md) and [original WR policy](docs/fixes/WR_POLICY.md). The existing standalone addon remains available for unaudited pairs. No modified WR ZIP required.
 
